@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vote links to Checkora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #09090b;
+      --surface-hover: #141418;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --accent: #a1a1aa;
+      --accent-bright: #e4e4e7;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-dim: #52525b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 120vw);
+      height: 360px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(212, 212, 216, 0.09) 0%,
+        rgba(161, 161, 170, 0.03) 45%,
+        transparent 72%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 40px 18px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .card-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .vote-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      transition: background-color 0.14s ease;
+    }
+
+    .vote-row:last-child {
+      border-bottom: none;
+    }
+
+    .vote-row:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .vote-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .vote-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .vote-row:hover .vote-index {
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-secondary);
+    }
+
+    .vote-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .vote-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .vote-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s ease;
+    }
+
+    .vote-link:hover .vote-url {
+      color: var(--text-secondary);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .action-btn.icon-only {
+      width: 32px;
+      padding: 0;
+    }
+
+    .action-btn.copied {
+      color: #09090b;
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .copy-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-all-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .copy-all-btn.copied {
+      color: #09090b;
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-name {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-bright);
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 24px 14px 36px;
+      }
+
+      .card-header {
+        padding: 16px;
+      }
+
+      .card-title {
+        font-size: 16px;
+      }
+
+      .vote-row {
+        padding: 13px 16px;
+        gap: 10px;
+      }
+
+      .vote-index {
+        display: none;
+      }
+
+      .copy-label {
+        display: none;
+      }
+
+      .action-btn {
+        width: 32px;
+        padding: 0;
+      }
+
+      .card-footer {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <h1 class="card-title">Vote links to Checkora</h1>
+        <span class="card-count">6</span>
+      </div>
+
+      <div class="vote-list" id="voteList"></div>
+
+      <div class="card-footer">
+        <button type="button" class="copy-all-btn" id="copyAllBtn">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-text">Copy all links</span>
+        </button>
+      </div>
+    </section>
+
+    <footer>Checkora</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const VOTE_LINKS = [
+      {
+        name: "MC-MP",
+        url: "https://minecraft-mp.com/server/367995/vote/"
+      },
+      {
+        name: "PlanetMC",
+        url: "https://www.planetminecraft.com/server/checkora/vote/"
+      },
+      {
+        name: "MC-SV-List",
+        url: "https://minecraft-server-list.com/server/525688/#vote"
+      },
+      {
+        name: "TopG",
+        url: "https://topg.org/minecraft-servers/server-689690"
+      },
+      {
+        name: "MC.buzz",
+        url: "https://minecraft.buzz/vote/checkora"
+      },
+      {
+        name: "MCServers.org",
+        url: "https://minecraftservers.org/vote/697224"
+      }
+    ];
+
+    const COPY_ICON = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    `;
+
+    const CHECK_ICON = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+
+    const OPEN_ICON = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
+    `;
+
+    const voteListEl = document.getElementById("voteList");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    copyAllBtn.querySelector(".btn-icon").innerHTML = COPY_ICON;
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function showToast(label) {
+      toastEl.innerHTML = `${CHECK_ICON} <span>Copied <span class="toast-name">${label}</span></span>`;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 1600);
+    }
+
+    VOTE_LINKS.forEach((site, idx) => {
+      const row = document.createElement("div");
+      row.className = "vote-row";
+
+      const num = String(idx + 1).padStart(2, "0");
+
+      row.innerHTML = `
+        <a class="vote-link" href="${site.url}" target="_blank" rel="noopener noreferrer">
+          <span class="vote-index">${num}</span>
+          <div class="vote-info">
+            <span class="vote-name">${site.name}</span>
+            <span class="vote-url">${site.url}</span>
+          </div>
+        </a>
+        <div class="row-actions">
+          <button type="button" class="action-btn copy-btn" aria-label="Copy ${site.name} link">
+            <span class="btn-icon" aria-hidden="true">${COPY_ICON}</span>
+            <span class="copy-label">Copy</span>
+          </button>
+          <a class="action-btn icon-only" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${site.name}">
+            ${OPEN_ICON}
+          </a>
+        </div>
+      `;
+
+      const copyBtn = row.querySelector(".copy-btn");
+      copyBtn.addEventListener("click", () => {
+        copyText(site.url);
+        copyBtn.classList.add("copied");
+        copyBtn.querySelector(".btn-icon").innerHTML = CHECK_ICON;
+
+        clearTimeout(copyBtn._timer);
+        copyBtn._timer = setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyBtn.querySelector(".btn-icon").innerHTML = COPY_ICON;
+        }, 1200);
+
+        showToast(site.name);
+      });
+
+      voteListEl.appendChild(row);
+    });
+
+    copyAllBtn.addEventListener("click", () => {
+      const allText = VOTE_LINKS.map((s) => `${s.name}: ${s.url}`).join("\n");
+      copyText(allText);
+
+      copyAllBtn.classList.add("copied");
+      copyAllBtn.querySelector(".btn-icon").innerHTML = CHECK_ICON;
+      copyAllBtn.querySelector(".btn-text").textContent = "Copied all";
+
+      clearTimeout(copyAllBtn._timer);
+      copyAllBtn._timer = setTimeout(() => {
+        copyAllBtn.classList.remove("copied");
+        copyAllBtn.querySelector(".btn-icon").innerHTML = COPY_ICON;
+        copyAllBtn.querySelector(".btn-text").textContent = "Copy all links";
+      }, 1400);
+
+      showToast("all 6 links");
+    });
+  </script>
+</body>
+</html>
