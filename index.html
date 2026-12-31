@@ -305,12 +305,23 @@
       background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
     }
 
-    /* 2-Column Grid */
-    .cards-grid {
+    /* Balanced 2-Column Masonry Layout (no empty gaps) */
+    .cards-masonry {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       align-items: start;
+    }
+
+    .cards-masonry.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .masonry-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
     }
 
     .card {
@@ -582,7 +593,7 @@
 
     /* Responsive */
     @media (max-width: 780px) {
-      .cards-grid {
+      .cards-masonry {
         grid-template-columns: 1fr;
       }
 
@@ -1120,6 +1131,7 @@
     let searchQuery = "";
     let toastTimer = null;
 
+    const mobileQuery = window.matchMedia("(max-width: 780px)");
     const contentEl = document.getElementById("content");
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearBtn");
@@ -1175,7 +1187,7 @@
       });
     }
 
-    function createCard(category) {
+    function createCardData(category) {
       const filteredCommands = category.commands.filter((c) =>
         matchesSearch(c, category, searchQuery)
       );
@@ -1233,12 +1245,16 @@
 
       card.appendChild(header);
       card.appendChild(list);
-      return card;
+
+      return {
+        el: card,
+        weight: filteredCommands.length + 1.8
+      };
     }
 
     function renderGroup(label, categories) {
-      const cards = categories.map(createCard).filter(Boolean);
-      if (cards.length === 0) return null;
+      const items = categories.map(createCardData).filter(Boolean);
+      if (items.length === 0) return null;
 
       const group = document.createElement("div");
       group.className = "section-group";
@@ -1250,12 +1266,40 @@
         <span class="section-line"></span>
       `;
 
-      const grid = document.createElement("div");
-      grid.className = "cards-grid";
-      cards.forEach((card) => grid.appendChild(card));
+      const masonry = document.createElement("div");
+      const useSingleCol = mobileQuery.matches || items.length === 1;
+      masonry.className = useSingleCol ? "cards-masonry single-col" : "cards-masonry";
+
+      if (useSingleCol) {
+        const col = document.createElement("div");
+        col.className = "masonry-col";
+        items.forEach((item) => col.appendChild(item.el));
+        masonry.appendChild(col);
+      } else {
+        const leftCol = document.createElement("div");
+        const rightCol = document.createElement("div");
+        leftCol.className = "masonry-col";
+        rightCol.className = "masonry-col";
+
+        let leftWeight = 0;
+        let rightWeight = 0;
+
+        items.forEach((item) => {
+          if (leftWeight <= rightWeight) {
+            leftCol.appendChild(item.el);
+            leftWeight += item.weight;
+          } else {
+            rightCol.appendChild(item.el);
+            rightWeight += item.weight;
+          }
+        });
+
+        masonry.appendChild(leftCol);
+        masonry.appendChild(rightCol);
+      }
 
       group.appendChild(header);
-      group.appendChild(grid);
+      group.appendChild(masonry);
       return group;
     }
 
@@ -1373,6 +1417,12 @@
         render();
       });
     });
+
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", render);
+    } else if (mobileQuery.addListener) {
+      mobileQuery.addListener(render);
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && document.activeElement !== searchInput) {
